@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+  <title>Guessing Game</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+</head>
+<body>
+  <div ng-controller="GameController">
+    <div class="box">
+      <h2>Number Guessing Game</h2>
+      
+      <div ng-show="!gameStarted">
+        <p>Min: <input type="number" ng-model="inputMin"></p>
+        <p>Max: <input type="number" ng-model="inputMax"></p>96
+        <p>Max Tries: <input type="number" ng-model="inputMaxTries"></p>
+        <button ng-click="startGame()">Start Game</button>
+        <p style="color:red;">{{ errorMsg }}</p>
+      </div>
+
+      <div ng-show="gameStarted">
+        <p>Tries: {{ tries }}/{{ maxTries }}</p>
+        <p>Range: {{ min }} to {{ max }}</p>
+        
+        <div ng-show="!gameOver">
+          <input type="number" ng-model="guess" placeholder="Enter number">
+          <button ng-click="submitGuess()">Submit</button>
+        </div>
+        
+        <p><strong>{{ message }}</strong></p>
+        
+        <button ng-click="playAgain()">Play Again</button>
+        <button ng-click="changeSettings()">Change Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var app = angular.module('myApp', []);
+    
+    app.controller('GameController', function($scope) {
+      $scope.gameStarted = false;
+      $scope.inputMin = 1;
+      $scope.inputMax = 100;
+      $scope.inputMaxTries = 10;
+      
+      $scope.startGame = function() {
+        $scope.min = parseInt($scope.inputMin);
+        $scope.max = parseInt($scope.inputMax);
+        $scope.maxTries = parseInt($scope.inputMaxTries);
+        
+        if ($scope.min >= $scope.max) {
+          $scope.errorMsg = "Min must be less than Max!";
+          return;
+        }
+        
+        $scope.secret = Math.floor(Math.random() * ($scope.max - $scope.min + 1)) + $scope.min;
+        $scope.tries = 0;
+        $scope.gameOver = false;
+        $scope.message = "";
+        $scope.errorMsg = "";
+        $scope.gameStarted = true;
+      };
+      
+      $scope.submitGuess = function() {
+        var g = parseInt($scope.guess);
+        
+        if (isNaN(g)) {
+          $scope.message = "Please enter a number!";
+          return;
+        }
+        
+        if (g < $scope.min || g > $scope.max) {
+          $scope.message = "Number must be between " + $scope.min + " and " + $scope.max;
+          return;
+        }
+        
+        $scope.tries++;
+        
+        if (g == $scope.secret) {
+          $scope.message = "Correct! You won!";
+          $scope.gameOver = true;
+        } else {
+          if ($scope.tries >= $scope.maxTries) {
+            $scope.message = "Game Over! The number was " + $scope.secret;
+            $scope.gameOver = true;
+          }
+        }
+        
+        $scope.guess = "";
+      };
+      
+      $scope.playAgain = function() {
+        $scope.secret = Math.floor(Math.random() * ($scope.max - $scope.min + 1)) + $scope.min;
+        $scope.tries = 0;
+        $scope.gameOver = false;
+        $scope.message = "";
+      };
+      
+      $scope.changeSettings = function() {
+        $scope.gameStarted = false;
+      };
+    });
+  </script>
+</body>
+</html>
